@@ -19,7 +19,7 @@ export default {
 
     const car = lib.environments.createTrainInterior(ctx); scene.add(car.group);
     const yuki = lib.characters.createYuki(ctx, { withBag: true });
-    yuki.group.position.set(-0.45, 0.47, 0.05);
+    yuki.group.position.set(-0.6, 0.1, 0.05);
     scene.add(yuki.group);
 
     // outside: neon still streaming at first, then nothing
@@ -45,12 +45,12 @@ export default {
 
     const rig = ctx.camrig(camera)
       .keys([
-        { f: 0, pos: [0.46, 1.98, 1.0], look: [-0.38, 1.9, 0.04], fov: 32 },
-        { f: N - 1, pos: [0.32, 1.93, 0.8], look: [-0.42, 1.85, 0.0], fov: 30 },
+        { f: 0, pos: [0.05, 1.36, 1.55], look: [-0.72, 1.24, 0.05], fov: 32 },
+        { f: N - 1, pos: [-0.1, 1.32, 1.4], look: [-0.86, 1.16, 0.05], fov: 30 },
       ], ease.inOut)
       .sway(0.006, 0.5);
 
-    const P_OUT = new THREE.Vector3(-8, 1.6, -3), P_DOWN = new THREE.Vector3(-3, 0.9, -1);
+    const P_OUT = new THREE.Vector3(-6, 1.4, 7), P_DOWN = new THREE.Vector3(-2.5, 0.5, 4);
     const look = new THREE.Vector3();
     return {
       scene, camera, post: 'interior-night',
@@ -67,7 +67,7 @@ export default {
         // head sinks toward the glass from ~50 (rig pose + a gentle whole-body lean as fallback)
         const rest = ease.seg(f, 50, 86, ease.inOut);
         if (f < 50) yuki.pose('sitIdle', f); else yuki.pose('sleep', f - 50, { blend: rest });
-        yuki.group.rotation.z = 0.11 * rest; yuki.group.position.x = -0.45 - 0.06 * rest;
+        yuki.group.rotation.z = 0.11 * rest; yuki.group.position.x = -0.6 - 0.12 * rest;
         look.lerpVectors(P_OUT, P_DOWN, ease.seg(f, 20, 60, ease.inOut));
         yuki.lookAt(rest > 0.98 ? null : look);
         yuki.update(f);

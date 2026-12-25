@@ -16,17 +16,17 @@ export default {
     car.setOutside && car.setOutside(0xffd8e8);
     const sun = new THREE.DirectionalLight(0xfff0d0, 0.55); sun.position.set(-6, 3, 2); sun.target.position.set(0, 1, 0); scene.add(sun, sun.target);
     const yuki = lib.characters.createYuki(ctx, { withBag: true });
-    yuki.group.position.set(-0.45, 0.47, 0.05); scene.add(yuki.group);
+    yuki.group.position.set(-0.45, 0.1, 0.05); scene.add(yuki.group);
     // petal shadows: dark soft petal-shaped quads gliding across the lap/letter area
     const shadows = []; const shMat = new THREE.MeshBasicMaterial({ color: 0x5a3a50, transparent: true, opacity: 0.22, depthWrite: false });
     const r = ctx.rng(1201);
-    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.03 + r() * 0.02, 10), shMat); m.scale.set(1, 0.6, 1); m.userData.ph = r() * 10; m.userData.sp = 0.2 + r() * 0.3; m.userData.x = -0.8 + r() * 0.7; m.userData.noOutline = true; scene.add(m); shadows.push(m); }
+    for (let i = 0; i < 0; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.03 + r() * 0.02, 10), shMat); m.scale.set(1, 0.6, 1); m.userData.ph = r() * 10; m.userData.sp = 0.2 + r() * 0.3; m.userData.x = -0.8 + r() * 0.7; m.userData.noOutline = true; scene.add(m); shadows.push(m); }
     const petals = lib.vfx.createPetals(ctx, { count: 400, area: [3, 2.5, 6], center: [-2.8, 1.4, 0], wind: [0.1, 0, -1.2], seed: 1202, size: 0.5 }); scene.add(petals.group);
 
     const rig = ctx.camrig(camera)
       .keys([
-        { f: 0, pos: [0.5, 1.9, 1.35], look: [-0.42, 1.28, 0.45], fov: 30 },
-        { f: N - 1, pos: [0.42, 1.84, 1.22], look: [-0.42, 1.26, 0.45], fov: 29 },
+        { f: 0, pos: [0.42, 1.24, 1.75], look: [-0.46, 1.02, 0.25], fov: 32 },
+        { f: N - 1, pos: [0.32, 1.2, 1.55], look: [-0.46, 1.0, 0.28], fov: 31 },
       ], ease.inOut)
       .sway(0.004, 0.5);
 

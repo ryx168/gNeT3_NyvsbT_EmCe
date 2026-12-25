@@ -23,9 +23,9 @@ export default {
 
     const rig = ctx.camrig(camera)
       .keys([
-        { f: 0, pos: [3.6, 1.6, 6], look: [-1.5, 2.2, -40], fov: 36 },
-        { f: 40, pos: [3.9, 1.7, 4], look: [-0.5, 2.6, -30], fov: 36 },
-        { f: N - 1, pos: [5.5, 3.2, -4], look: [-2.0, 4.0, -60], fov: 42 },
+        { f: 0, pos: [2.9, 1.6, 6], look: [-1.5, 2.4, -40], fov: 38 },
+        { f: 76, pos: [2.9, 1.8, 3], look: [-1.0, 2.8, -36], fov: 38 },
+        { f: N - 1, pos: [1.0, 2.8, -3], look: [-0.4, 3.6, -60], fov: 42 },
       ], ease.inOut)
       .sway(0.01, 0.3)
       .shake(31, 0.03, 10);

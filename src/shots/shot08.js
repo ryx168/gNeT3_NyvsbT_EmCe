@@ -33,7 +33,7 @@ export default {
     const hill = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), lib.look.toonMaterial({ color: 0x1f2a3a }));
     hill.position.set(0, -20, 90); hill.scale.set(1.6, 0.8, 1); hill.userData.noOutline = true; scene.add(hill);
 
-    const train = lib.environments.createTrainExterior(ctx, { cars: 5 }); scene.add(train.group);
+    const train = lib.environments.createTrainExterior(ctx, { cars: 5, reverse: true }); scene.add(train.group);
     const glow = new THREE.PointLight(0xffd9a0, 10, 30, 1.6); glow.position.set(0, 2.6, -8); train.group.add(glow);
     const speed = lib.vfx.createSpeedLines(ctx, { seed: 804 });
     if (speed.mesh) { speed.mesh.position.z = -1; camera.add(speed.mesh); }

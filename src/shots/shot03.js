@@ -62,7 +62,7 @@ export default {
         yuki.umbrellaOpen(1 - ease.seg(f, 26, 50, ease.inOutCubic));
         if (f < 30) yuki.setExpression('calm', 1); else yuki.setExpression('determined', ease.seg(f, 30, 56, ease.inOut));
         yuki.update(f);
-        if (f === 16 && !exhaled) { exhaled = true; steam.emit(f, new THREE.Vector3(0.05, 1.42, -3.35)); }
+        if (f === 16 && !exhaled) { exhaled = true; steam.emit(f, new THREE.Vector3(0.05, 1.36, -3.35), { count: 7, size: 0.09, speed: 0.25, life: 1.2, spread: 0.3, dir: [0.2, 0.35, 1] }); }
         glowM.intensity = 5 + 1.2 * Math.sin(f * 0.19); glowC.intensity = 3.5 + 0.8 * Math.sin(f * 0.12 + 1);
       },
       dispose() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => x.dispose && x.dispose()); }); }

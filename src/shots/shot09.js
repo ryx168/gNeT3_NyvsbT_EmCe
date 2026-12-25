@@ -22,10 +22,10 @@ export default {
     const flare = lib.vfx.createLensFlare(ctx, { sun: [-1700, 420, -2200], color: 0xffd9a0, intensity: 0 }); scene.add(flare.group);
 
     // the train: a tiny lit thread along the valley floor, moving left to right across the frame
-    const train = lib.environments.createTrainExterior(ctx, { cars: 6 }); train.group.scale.setScalar(0.9);
+    const train = lib.environments.createTrainExterior(ctx, { cars: 6 }); train.group.scale.setScalar(2);
     train.group.rotation.y = Math.PI / 2 + 0.35;                       // travelling along +X-ish
     scene.add(train.group);
-    const rails = lib.environments.createRails(ctx, { length: 900 }); rails.group.rotation.y = Math.PI / 2 + 0.35; rails.group.position.set(380, 0.1, -60); scene.add(rails.group);
+    const rails = lib.environments.createRails(ctx, { length: 900 }); rails.group.rotation.y = Math.PI / 2 + 0.35; rails.group.position.set(380, 0.1, -200); scene.add(rails.group);
 
     const rig = ctx.camrig(camera)
       .keys([
@@ -51,8 +51,8 @@ export default {
         flare.setIntensity(ease.seg(local, 30, 80) * 0.5); flare.update(local, camera);
         clouds.setSun && clouds.setSun([sunDir.x, sunDir.y, sunDir.z]); clouds.update(local);
         mist.update(local);
-        const tz = ease.lerp(-420, 20, local / (N - 1));
-        train.group.position.set(tz * Math.cos(0.35) + 380, 0.1, -60 + tz * Math.sin(0.35)); train.group.position.x = -tz * Math.cos(0.35); train.group.position.z = -60 - tz * Math.sin(0.35) * 0 - 60 + 60; train.group.position.set(-tz * 0.94 + 60, 0.1, -60 - tz * 0.34);
+        const u = ease.lerp(600, 330, local / (N - 1));   // metres back along the rails; the nose leads toward +X
+        train.group.position.set(380 - 0.94 * u, 3, -200 + 0.342 * u);
         if (train.headlights) train.headlights.intensity = 8;
         train.update(local);
         rig.update(local); kit.update && kit.update(local);

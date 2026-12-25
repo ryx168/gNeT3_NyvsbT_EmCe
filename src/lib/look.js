@@ -82,9 +82,9 @@ export const PRESETS = {
   dawn: {
     exposure: 1.1,
     bloom: { threshold: 0.7, strength: 0.6, radius: 0.6 },
-    lift: [0.05, 0.03, 0.02], gamma: [1.0, 1.0, 1.0], gain: [1.1, 1.0, 0.86],
+    lift: [0.05, 0.03, 0.02], gamma: [1.0, 1.0, 1.0], gain: [1.06, 0.98, 0.93],
     saturation: 1.12, contrast: 1.0,
-    shadows: [0.92, 0.88, 1.08], highlights: [1.18, 1.02, 0.78], split: 0.6,
+    shadows: [0.92, 0.88, 1.08], highlights: [1.12, 1.0, 0.9], split: 0.6,
     vignette: 0.35, vignetteSoft: 0.6, grain: 0.035, ca: 0.3,
   },
   'interior-dawn': {
@@ -114,9 +114,9 @@ export const PRESETS = {
   sunrise: {
     exposure: 0.82,
     bloom: { threshold: 0.82, strength: 0.45, radius: 0.8 },
-    lift: [0.03, 0.015, 0.0], gamma: [1.0, 1.0, 1.0], gain: [1.08, 1.0, 0.88],
+    lift: [0.03, 0.015, 0.0], gamma: [1.0, 1.0, 1.0], gain: [1.06, 0.98, 0.94],
     saturation: 1.15, contrast: 1.02,
-    shadows: [0.98, 0.85, 0.95], highlights: [1.2, 1.05, 0.7], split: 0.7,
+    shadows: [0.98, 0.85, 0.95], highlights: [1.12, 0.99, 0.86], split: 0.7,
     vignette: 0.3, vignetteSoft: 0.6, grain: 0.035, ca: 0.8,
   },
   credits: { exposure: 1.0, bloom: { threshold: 2.0, strength: 0.0, radius: 0.0 }, vignette: 0.0, grain: 0.02, ca: 0.0 },

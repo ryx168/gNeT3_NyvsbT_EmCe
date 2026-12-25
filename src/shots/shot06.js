@@ -19,9 +19,9 @@ export default {
     const bridge = lib.environments.createBridge(ctx, { length: 340 }); scene.add(bridge.group);
     const rails = lib.environments.createRails(ctx, { length: 340 }); scene.add(rails.group);
     const city = lib.environments.createCityNight(ctx, { seed: 601, extent: 360 });
-    city.group.position.set(0, -25, 360); city.group.scale.set(1, 1.9, 1); scene.add(city.group);
+    city.group.position.set(0, -25, 460); city.group.scale.set(1, 1.9, 1); scene.add(city.group);
     const city2 = lib.environments.createCityNight(ctx, { seed: 602, extent: 500 });
-    city2.group.position.set(-220, -25, 300); city2.group.scale.set(1, 1.5, 1); scene.add(city2.group);
+    city2.group.position.set(-400, -25, 330); city2.group.scale.set(1, 1.5, 1); scene.add(city2.group);
     const stars = lib.vfx.createStars(ctx, { count: 1800, radius: 1200, seed: 603 }); scene.add(stars.group);
     const glitter = lib.vfx.createBokehLights(ctx, { count: 160, area: [90, 14, 50], center: [0, 4, 70], seed: 604 });
     glitter.group.scale.setScalar(5); scene.add(glitter.group);
@@ -30,7 +30,7 @@ export default {
     const skyGlow = new THREE.PointLight(0xff3fa4, 30, 400, 1.2); skyGlow.position.set(40, 20, 260); scene.add(skyGlow);
     const skyGlow2 = new THREE.PointLight(0x3ff0ff, 22, 400, 1.2); skyGlow2.position.set(-70, 25, 230); scene.add(skyGlow2);
 
-    const train = lib.environments.createTrainExterior(ctx, { cars: 6 });
+    const train = lib.environments.createTrainExterior(ctx, { cars: 6, reverse: true });
     scene.add(train.group);
     const cabin = new THREE.PointLight(0xffd9a0, 8, 40, 1.5); cabin.position.set(0, 3, -40); train.group.add(cabin);
 

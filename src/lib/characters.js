@@ -97,7 +97,7 @@ export function createYuki(ctx, { withUmbrella = false, withBag = true, scale = 
   for (let i = 0; i < 7; i++) { const a = (i - 3) / 3; const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.07 + 0.03 * (1 - Math.abs(a)), 3, 8), hairM); f.position.set(a * 0.15, 0.25 - 0.02 * Math.abs(a), 0.14 - 0.03 * Math.abs(a)); f.rotation.z = a * 0.35; f.rotation.x = 0.3; hair.add(f); }
   const lockL = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.3, 3, 8), hairM); lockL.position.set(-0.2, 0.02, 0.06); hair.add(lockL);
   const lockR = lockL.clone(); lockR.position.x = 0.2; hair.add(lockR);
-  const back = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0.2, 0.12), new THREE.Vector2(0.21, -0.05), new THREE.Vector2(0.17, -0.25), new THREE.Vector2(0.1, -0.42), new THREE.Vector2(0.02, -0.46)], 20), hairM); back.position.set(0, 0.1, -0.07); hair.add(back);
+  const back = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0.2, 0.12), new THREE.Vector2(0.21, -0.05), new THREE.Vector2(0.17, -0.25), new THREE.Vector2(0.1, -0.42), new THREE.Vector2(0.02, -0.46)], 20, PI - 1.75, 3.5), look.toonMaterial({ color: 0x1e2140, shade: 0x12142a, side: THREE.DoubleSide }));   // back half only: a full lathe wrapped the chin like a mask back.position.set(0, 0.1, -0.07); hair.add(back);
   // arms: shoulder -> upper -> elbow -> fore -> hand
   const mkArm = (sx) => { const sh = new THREE.Group(); sh.position.set(sx * 0.19, 0.42, 0); torso.add(sh); const up = limb(0.045, 0.2, cardigan); sh.add(up); const el = new THREE.Group(); el.position.y = -0.27; up.add(el); const fo = limb(0.038, 0.18, skin); el.add(fo); const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skin); hand.position.y = -0.27; hand.scale.set(0.8, 1, 0.5); fo.add(hand); return { sh, up, el, fo, hand }; };
   const armL = mkArm(1), armR = mkArm(-1);
@@ -133,11 +133,11 @@ export function createYuki(ctx, { withUmbrella = false, withBag = true, scale = 
     stand(f) { POSES.idle(f); },
     lookUp(f) { POSES.idle(f); set(J.neck, -0.25); },
     walk(f) { const s = f / 24 * 2 * PI * 1.6; const sw = Math.sin(s); set(J.lLh, sw * 0.55); set(J.lRh, -sw * 0.55); set(J.lLk, Math.max(0, -Math.cos(s)) * 0.9); set(J.lRk, Math.max(0, Math.cos(s)) * 0.9); set(J.aLs, -sw * 0.35, 0, 0.1); set(J.aRs, sw * 0.35, 0, -0.1); set(J.aLe, -0.35); set(J.aRe, -0.35); hips.position.y = 0.78 + Math.abs(Math.cos(s)) * 0.02; set(J.torso, 0.06, sw * 0.05, 0); },
-    sit(f) { set(J.lLh, -PI / 2 + 0.05); set(J.lRh, -PI / 2 + 0.05); set(J.lLk, PI / 2 - 0.1); set(J.lRk, PI / 2 - 0.1); hips.position.y = 0.47; set(J.aLs, -0.5, 0, 0.1); set(J.aRs, -0.5, 0, -0.1); set(J.aLe, -0.9); set(J.aRe, -0.9); set(J.torso, 0.05); },
+    sit(f) { set(J.lLh, -PI / 2 + 0.05); set(J.lRh, -PI / 2 + 0.05); set(J.lLk, PI / 2 - 0.1); set(J.lRk, PI / 2 - 0.1); hips.position.y = 0.47; set(J.aLs, -0.38, -0.35, 0.08); set(J.aRs, -0.38, 0.35, -0.08); set(J.aLe, -0.95); set(J.aRe, -0.95); set(J.torso, 0.05); },
     sitIdle(f) { POSES.sit(f); const s = f / 24; set(J.torso, 0.05 + Math.sin(s * 0.8) * 0.01); },
     sleep(f, o = {}) { POSES.sit(f); const b = o.blend === undefined ? 1 : o.blend; set(J.torso, 0.18 * b, 0.1 * b, 0.22 * b); set(J.neck, 0.1 * b, 0.25 * b, 0.35 * b); set(J.aLs, -0.3, 0, 0.1); set(J.aRs, -0.6, 0, -0.1); },
     wake(f) { const t = smooth(0, 40, f); POSES.sleep(f, { blend: 1 - t }); const st = Math.sin(clamp(f / 40, 0, 1) * PI); set(J.aRs, lerp(-0.6, -0.5, t) - st * 1.4, 0, -0.1 - st * 0.4); set(J.aRe, -0.9 + st * 0.6); set(J.neck, lerp(0.1, -0.12 * st, t), lerp(0.25, 0, t), lerp(0.35, 0, t)); },
-    closeUmbrella(f) { const t = smooth(0, 30, f); set(J.aLs, lerp(-2.6, -0.9, t), 0, lerp(0.25, 0.1, t)); set(J.aLe, lerp(-0.4, -1.3, t)); set(J.aRs, 0.1, 0, -0.1); set(J.aRe, -0.3); if (umbrella) umbrella.rotation.x = lerp(0, 0.4, t); },
+    closeUmbrella(f) { POSES.idle(f); },   // the arm and the umbrella itself follow umbrellaOpen(), see update()
     touchGlass(f) { const t = smooth(0, 30, f); POSES.idle(f); set(J.aLs, lerp(0, -1.1, t), lerp(0, 0.9, t), lerp(0.12, 0.3, t)); set(J.aLe, lerp(-0.2, -0.3, t)); set(J.neck, 0, 0.5 * t); },
     readLetter(f) { POSES.sit(f); set(J.aLs, -0.95, -0.42, 0.1); set(J.aLe, -0.8); set(J.aRs, -0.95, 0.42, -0.1); set(J.aRe, -0.8); set(J.neck, 0.4); },
     foldPlane(f) { POSES.readLetter(f); const s = f / 24; set(J.aLs, -0.95 + Math.sin(s * 3) * 0.08, -0.5, 0.15); set(J.aRs, -0.95 - Math.sin(s * 3 + 1) * 0.08, 0.5, -0.15); set(J.aRe, -0.75 + Math.sin(s * 4) * 0.15); },
@@ -152,7 +152,7 @@ export function createYuki(ctx, { withUmbrella = false, withBag = true, scale = 
     lookAt(v) { rig._look = v ? (v.isVector3 ? v.clone() : new THREE.Vector3(...v)) : null; return rig; },
     holdLetter(b) { letter.visible = !!b; return rig; },
     holdPlane(b) { planeG.visible = !!b; return rig; },
-    umbrellaOpen(t) { if (!canopy) return rig; t = clamp(t, 0, 1); canopy.scale.set(0.15 + 0.85 * t, 0.3 + 0.7 * t, 0.15 + 0.85 * t); umbrella.userData.ribs.scale.copy(canopy.scale); return rig; },
+    umbrellaOpen(t) { if (!canopy) return rig; t = clamp(t, 0, 1); rig._open = t; canopy.scale.set(0.12 + 0.88 * t, 1, 0.12 + 0.88 * t); umbrella.scale.setScalar(0.55 + 0.45 * t); umbrella.userData.ribs.scale.copy(canopy.scale); return rig; },
     update(f) {
       // blink: deterministic schedule, ~every 90-130 frames, 5 frames long
       const period = 110, ph = ((f + 37) % period); const blink = ph < 5 ? Math.sin(ph / 5 * PI) : 0;
@@ -169,6 +169,15 @@ export function createYuki(ctx, { withUmbrella = false, withBag = true, scale = 
         const yaw = clamp(Math.atan2(d.x, d.z), -1.1, 1.1), pitch = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.7, 0.6);
         head.rotation.set(pitch * 0.8, yaw * 0.75, 0); torso.rotation.y += yaw * 0.12;
       } else head.rotation.set(0, 0, 0);
+      // umbrella: open -> forearm raised, shaft held upright in world space (leaning back over her head);
+      // closed -> folded, hanging from the lowered hand
+      if (umbrella) {
+        const o = rig._open === undefined ? 1 : rig._open;
+        armL.sh.rotation.set(lerp(armL.sh.rotation.x, -0.35, o), 0, lerp(armL.sh.rotation.z, 0.12, o)); armL.el.rotation.x = lerp(armL.el.rotation.x, -2.0, o);
+        const qp = new THREE.Quaternion(), qg = new THREE.Quaternion(); armL.fo.getWorldQuaternion(qp); group.getWorldQuaternion(qg);
+        const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.25 * o, 0, lerp(-PI * 0.96, 0.2, o)));
+        umbrella.quaternion.copy(qp.invert().multiply(qg).multiply(tilt));
+      }
     },
   };
   rig.pose('idle', 0); rig.umbrellaOpen(1);

@@ -21,7 +21,7 @@ export default {
 
     // ---- Yuki on the seat, facing forward (+Z), head turned to the window
     const yuki = lib.characters.createYuki(ctx, { withBag: true });
-    yuki.group.position.set(-0.45, 0.47, 0.05);
+    yuki.group.position.set(-0.5, 0.1, 0.05);
     scene.add(yuki.group);
 
     // ---- the city sliding past the window: neon strips + bokeh on a wrapping loop, accelerating
@@ -48,14 +48,14 @@ export default {
 
     const rig = ctx.camrig(camera)
       .keys([
-        { f: 0, pos: [0.98, 1.46, 1.75], look: [-0.5, 1.46, 0.08], fov: 36 },
-        { f: N - 1, pos: [0.62, 1.42, 1.28], look: [-0.62, 1.47, -0.05], fov: 34 },
+        { f: 0, pos: [0.5, 1.32, 2.0], look: [-0.72, 1.17, 0.05], fov: 36 },
+        { f: N - 1, pos: [0.3, 1.3, 1.62], look: [-0.74, 1.2, 0.0], fov: 34 },
       ], ease.inOut)
       .sway(0.012, 0.6);
 
     const dist = f => 1.7 * (N / 3) * Math.pow(f / N, 3);            // integral of v = 1.7 (f/N)^2  (m per frame)
     const vel = f => 1.7 * Math.pow(f / N, 2);
-    const P_OUT = new THREE.Vector3(-8, 1.9, -5);
+    const P_OUT = new THREE.Vector3(-6, 1.5, 7);
     return {
       scene, camera, post: 'interior-night',
       update(local) {

@@ -96,8 +96,9 @@ export function createStationPlatform(ctx, { seed = 4 } = {}) {
 }
 
 /* ------------------------------------------------------------------ train exterior */
-export function createTrainExterior(ctx, { cars = 4 } = {}) {
-  const group = new THREE.Group(); group.name = 'train';
+/** reverse: the train occupies the same z range but its nose points to -Z (for shots where it drives toward -Z) */
+export function createTrainExterior(ctx, { cars = 4, reverse = false } = {}) {
+  let group = new THREE.Group(); group.name = 'train';
   const bodyMat = look.toonMaterial({ color: 0xbfc9d8 }), navy = look.toonMaterial({ color: 0x24305e }), gold = look.toonMaterial({ color: 0xffc46a, emissive: 0x664400, emissiveIntensity: 0.25 });
   const glass = look.flatMaterial({ color: 0xffd9a0 }); const dark = look.toonMaterial({ color: 0x1c1d2a }), steel = look.toonMaterial({ color: 0x5a5f72 });
   const list = [], doors = [];
@@ -106,7 +107,7 @@ export function createTrainExterior(ctx, { cars = 4 } = {}) {
     const car = new THREE.Group(); const z = -10 - i * 20;
     // body: box + rounded roof
     car.add(box(3, 2.4, 19, bodyMat, 0, 1.9, z));
-    const roof = mesh(new THREE.CylinderGeometry(1.5, 1.5, 19, 24, 1, false, -PI / 2, PI), look.toonMaterial({ color: 0xcfd6e0 })); roof.rotation.x = PI / 2; roof.rotation.y = 0; roof.position.set(0, 3.1, z); roof.scale.set(1, 0.42, 1); car.add(roof);
+    const roof = mesh(new THREE.CylinderGeometry(1.5, 1.5, 19, 24, 1, false, PI / 2, PI).rotateX(PI / 2), look.toonMaterial({ color: 0xcfd6e0 })); roof.position.set(0, 3.1, z); roof.scale.set(1, 0.42, 1); car.add(roof);
     car.add(nol(box(3.02, 0.5, 19.02, navy, 0, 0.95, z)), nol(box(3.03, 0.08, 19.02, gold, 0, 1.24, z)));
     // window strip both sides
     for (const sx of [-1, 1]) { const w = nol(plane(17, 0.95, look.flatMaterial({ map: winTex }))); w.position.set(sx * 1.52, 2.25, z); w.rotation.y = sx * PI / 2; car.add(w); }
@@ -123,16 +124,16 @@ export function createTrainExterior(ctx, { cars = 4 } = {}) {
     group.add(car); list.push(car);
   }
   // nose: tapered front, cab windscreen, headlights, tail lights
-  const nose = mesh(new THREE.CylinderGeometry(1.5, 1.5, 2.6, 24, 1, false, -PI / 2, PI), bodyMat); nose.rotation.x = PI / 2; nose.position.set(0, 1.9, -0.2); nose.scale.set(1, 0.9, 1); nose.rotation.z = 0; group.add(nose);
-  const front = mesh(new THREE.SphereGeometry(1.5, 24, 16, 0, PI * 2, 0, PI / 2), bodyMat); front.rotation.x = -PI / 2; front.position.set(0, 1.9, -0.2); front.scale.set(1, 1.0, 1.2); group.add(front);
-  const screen = nol(plane(2.0, 0.9, look.flatMaterial({ color: 0x1a2a40 }))); screen.position.set(0, 2.45, 1.08); screen.rotation.x = -0.35; group.add(screen);
+  const cab = () => { const g = new THREE.Group(); const dome = mesh(new THREE.SphereGeometry(1.5, 28, 16, 0, PI * 2, 0, PI / 2).rotateX(PI / 2), bodyMat); const shield = nol(mesh(new THREE.SphereGeometry(1.515, 20, 10, PI * 1.5 - 0.8, 1.6, 0.42, 0.62).rotateX(PI / 2), look.flatMaterial({ color: 0x1a2a40 }))); for (const m of [dome, shield]) { m.position.set(0, 2.2, 0); m.scale.set(1, 1, 1.5); g.add(m); } return g; };
+  const front = cab(); front.position.z = -0.5; group.add(front);
+  const rear = cab(); rear.rotation.y = PI; rear.position.z = -cars * 20 + 0.5; group.add(rear);
   const headlights = new THREE.PointLight(0xfff2cc, 4, 50, 1.6); headlights.position.set(0, 1.3, 1.2); group.add(headlights);
-  for (const x of [-0.95, 0.95]) group.add(nol(plane(0.42, 0.42, look.flatMaterial({ color: 0xfff6dc }))).translateX(x).translateY(1.15).translateZ(1.02), glow(0.7, 0xfff2cc, x, 1.15, 1.2));
+  for (const x of [-0.7, 0.7]) group.add(nol(plane(0.3, 0.2, look.flatMaterial({ color: 0xfff6dc }))).translateX(x).translateY(1.4).translateZ(1.2), glow(0.7, 0xfff2cc, x, 1.4, 1.3));
   const tail = new THREE.PointLight(0xff3a3a, 1.2, 20); tail.position.set(0, 1.2, -cars * 20 + 0.5); group.add(tail);
-  for (const x of [-0.95, 0.95]) group.add(glow(1.2, 0xff4040, x, 1.15, -cars * 20 + 0.2));
-  group.add(nol(box(3.1, 0.5, 0.3, navy, 0, 0.95, 1.0)));
+  for (const x of [-0.7, 0.7]) group.add(glow(0.8, 0xff4040, x, 1.4, -cars * 20 - 1.3));
   look.addOutline(group, { thickness: 0.02 });
   let doorT = 0;
+  if (reverse) { const outer = new THREE.Group(); outer.name = 'train'; group.rotation.y = PI; group.position.z = -cars * 20; outer.add(group); group = outer; }
   return { group, cars: list, headlights, tail, doors, setDoors(t) { doorT = t; doors.forEach(d => d.userData.open(t)); }, update() {} };
 }
 
@@ -141,9 +142,9 @@ export function createTrainInterior(ctx) {
   const group = new THREE.Group(); group.name = 'interior';
   const wallMat = look.toonMaterial({ color: 0xece7dc }), floorMat = look.toonMaterial({ color: 0x4e4a56 }), seatMat = look.toonMaterial({ color: 0x3f6b7a }), seatDk = look.toonMaterial({ color: 0x2f5260 }), steel = look.toonMaterial({ color: 0x9aa0b0 });
   const L = 18;
-  group.add(nol(box(2.8, 0.1, L, floorMat, 0, -0.05, 0)), nol(box(0.1, 2.6, L, wallMat, -1.4, 1.3, 0)), nol(box(0.1, 2.6, L, wallMat, 1.4, 1.3, 0)), nol(box(2.9, 0.1, L, look.toonMaterial({ color: 0xf4f1ea }), 0, 2.6, 0)));
+  group.add(nol(box(2.8, 0.1, L, floorMat, 0, -0.05, 0)), nol(new THREE.Mesh(merged([{ geo: new THREE.BoxGeometry(0.1, 0.75, L), pos: [-1.4, 0.375, 0] }, { geo: new THREE.BoxGeometry(0.1, 0.75, L), pos: [-1.4, 2.225, 0] }, { geo: new THREE.BoxGeometry(0.1, 1.1, L / 2 - 0.8), pos: [-1.4, 1.3, L / 4 + 0.4] }, { geo: new THREE.BoxGeometry(0.1, 1.1, L / 2 - 0.8), pos: [-1.4, 1.3, -L / 4 - 0.4] }]), wallMat)), nol(box(0.1, 2.6, L, wallMat, 1.4, 1.3, 0)), nol(box(2.9, 0.1, L, look.toonMaterial({ color: 0xf4f1ea }), 0, 2.6, 0)));
   // window on -X with frame; windowMesh is the plane a shot may texture
-  const windowMesh = nol(plane(1.6, 1.1, new THREE.MeshBasicMaterial({ color: 0x0a0c1a }))); windowMesh.position.set(-1.33, 1.3, 0); windowMesh.rotation.y = PI / 2;   // 2 cm proud of the wall face (-1.35): coplanar = z-fight flicker
+  const windowMesh = nol(plane(1.6, 1.1, new THREE.MeshBasicMaterial({ color: 0x0a0c1a, transparent: true, opacity: 0.18, depthWrite: false }))); windowMesh.position.set(-1.33, 1.3, 0); windowMesh.rotation.y = PI / 2;   // 2 cm proud of the wall face (-1.35): coplanar = z-fight flicker
   const windowGlass = nol(plane(1.6, 1.1, look.flatMaterial({ color: 0x9fc0ff, opacity: 0.08, transparent: true }))); windowGlass.position.set(-1.325, 1.3, 0); windowGlass.rotation.y = PI / 2; windowGlass.material.depthWrite = false;
   const frameGeo = merged([{ geo: new THREE.BoxGeometry(0.06, 0.08, 1.75), pos: [-1.36, 0.72, 0] }, { geo: new THREE.BoxGeometry(0.06, 0.08, 1.75), pos: [-1.36, 1.88, 0] }, { geo: new THREE.BoxGeometry(0.06, 1.2, 0.08), pos: [-1.36, 1.3, -0.84] }, { geo: new THREE.BoxGeometry(0.06, 1.2, 0.08), pos: [-1.36, 1.3, 0.84] }]);
   group.add(windowMesh, windowGlass, new THREE.Mesh(frameGeo, steel));
@@ -164,7 +165,7 @@ export function createTrainInterior(ctx) {
   const poster = textPlane(['晨光列車', '海へ'], { w: 0.6, h: 0.85, color: '#2a3a6a', bg: '#f6efe0', px: 128 }); poster.position.set(1.34, 1.8, 1.9); poster.rotation.y = -PI / 2; group.add(poster);
   const ad = textPlane(['早晨', '咖啡'], { w: 0.6, h: 0.85, color: '#ffffff', bg: '#c0523a', px: 128 }); ad.position.set(1.34, 1.8, -1.9); ad.rotation.y = -PI / 2; group.add(ad);
   look.addOutline(group, { thickness: 0.01 });
-  return { group, seat, windowMesh, windowGlass, lamps, setOutside(c) { if (c && c.isTexture) { windowMesh.material.map = c; windowMesh.material.color.set(0xffffff); } else windowMesh.material.color.set(c); windowMesh.material.needsUpdate = true; }, update() {} };
+  return { group, seat, windowMesh, windowGlass, lamps, setOutside(c) { windowMesh.material.opacity = 1; if (c && c.isTexture) { windowMesh.material.map = c; windowMesh.material.color.set(0xffffff); } else windowMesh.material.color.set(c); windowMesh.material.needsUpdate = true; }, update() {} };
 }
 
 /* ------------------------------------------------------------------ bridge */
@@ -209,7 +210,7 @@ export function createCountryside(ctx, { seed = 3 } = {}) {
   group.add(new THREE.Mesh(merged(dykes), dykeMat));
   // power poles with wires
   const poles = []; const wirePts = [];
-  for (let i = 0; i < 24; i++) { const z = -i * 30, x = 9; poles.push({ geo: new THREE.CylinderGeometry(0.12, 0.16, 9, 6), pos: [x, 4.5, z] }, { geo: new THREE.BoxGeometry(2.2, 0.1, 0.1), pos: [x, 8.3, z] }); wirePts.push(V3(x - 1, 8.3, z), V3(x - 1, 8.3, z - 30), V3(x + 1, 8.3, z), V3(x + 1, 8.3, z - 30)); }
+  for (let i = 0; i < 24; i++) { const z = -i * 30, x = -9; poles.push({ geo: new THREE.CylinderGeometry(0.12, 0.16, 9, 6), pos: [x, 4.5, z] }, { geo: new THREE.BoxGeometry(2.2, 0.1, 0.1), pos: [x, 8.3, z] }); wirePts.push(V3(x - 1, 8.3, z), V3(x - 1, 8.3, z - 30), V3(x + 1, 8.3, z), V3(x + 1, 8.3, z - 30)); }
   group.add(new THREE.Mesh(merged(poles), look.toonMaterial({ color: 0x2a2a36 })));
   group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: 0x0e1020 })));
   // farmhouses with one lit window
@@ -222,7 +223,7 @@ export function createCountryside(ctx, { seed = 3 } = {}) {
     h.position.set(x, 0, z); h.rotation.y = r() * 0.6 - 0.3; group.add(h);
   }
   // trees (dark lollipops) and low hills
-  const trees = []; for (let i = 0; i < 60; i++) { const x = (r() < 0.5 ? -1 : 1) * (14 + r() * 200), z = -r() * 600, s = 1.5 + r() * 3; trees.push({ geo: new THREE.CylinderGeometry(0.15, 0.2, 2, 5), pos: [x, 1, z], scale: [s, s, s] }, { geo: new THREE.SphereGeometry(1.4, 8, 6), pos: [x, 2.6 * s, z], scale: [s, s * 1.1, s] }); }
+  const trees = []; for (let i = 0; i < 60; i++) { const x = (r() < 0.5 ? -1 : 1) * (14 + r() * 200), z = -r() * 600, s = 1.5 + r() * 3; trees.push({ geo: new THREE.CylinderGeometry(0.15, 0.2, 2, 5), pos: [x, s, z], scale: [s, s, s] }, { geo: new THREE.SphereGeometry(1.4, 14, 10), pos: [x, 2.6 * s, z], scale: [s, s * 1.1, s] }); }
   group.add(new THREE.Mesh(merged(trees), look.toonMaterial({ color: 0x1a2a2c })));
   const hills = []; for (let i = 0; i < 9; i++) hills.push({ geo: new THREE.SphereGeometry(1, 20, 10), pos: [(r() - 0.5) * 1000, -20, -350 - r() * 500], scale: [120 + r() * 160, 60 + r() * 50, 120] });
   group.add(nol(new THREE.Mesh(merged(hills), look.toonMaterial({ color: 0x1f2a44 }))));
@@ -263,10 +264,10 @@ export function createSakuraLane(ctx, { seed = 5, length = 200 } = {}) {
   const trunkMat = look.toonMaterial({ color: 0x4a3328 }), crowns = [0xffc9d9, 0xffb3c9, 0xffe0ea].map(c => look.toonMaterial({ color: c, lit: 0xfff4f8 }));
   const trunkGeo = [], crownGeo = [[], [], []];
   for (let i = 0; i < length / 7; i++) for (const side of [-1, 1]) {
-    const x = side * (5.2 + r() * 2.2), z = -i * 7 - r() * 3, s = 0.85 + r() * 0.5;
-    trunkGeo.push({ geo: new THREE.CylinderGeometry(0.22, 0.45, 3.2, 7), pos: [x, 1.1, z], scale: [s, s, s] });
-    for (let b = 0; b < 3; b++) trunkGeo.push({ geo: new THREE.CylinderGeometry(0.08, 0.16, 2.4, 5), pos: [x + (r() - 0.5) * 1.6 * s, 3.4 * s, z + (r() - 0.5) * 1.2], rot: [(r() - 0.5) * 1.2, 0, (r() - 0.5) * 1.2], scale: [s, s, s] });
-    for (let c = 0; c < 7; c++) { const k = c % 3; crownGeo[k].push({ geo: new THREE.SphereGeometry(1.6 + r() * 1.2, 9, 7), pos: [x + (r() - 0.5) * 3.6 * s, (4.2 + r() * 2.4) * s, z + (r() - 0.5) * 3.2 * s] }); }
+    const x = side * (6.6 + r() * 2), z = -i * 7 - r() * 3, s = 0.85 + r() * 0.5;
+    trunkGeo.push({ geo: new THREE.CylinderGeometry(0.2, 0.42, 5, 9), pos: [x, 2.5 * s - 0.6, z], scale: [s, s, s] });
+    for (let b = 0; b < 3; b++) trunkGeo.push({ geo: new THREE.CylinderGeometry(0.06, 0.13, 2.2, 6), pos: [x + (r() - 0.5) * 0.8 * s, 4.6 * s, z + (r() - 0.5) * 1.2], rot: [(r() - 0.5) * 1.2, 0, (r() - 0.5) * 1.2], scale: [s, s, s] });
+    for (let c = 0; c < 7; c++) { const k = c % 3; crownGeo[k].push({ geo: new THREE.SphereGeometry(1.3 + r() * 0.9, 14, 10), pos: [x + (r() - 0.5) * 3.6 * s, (5.2 + r() * 2.2) * s, z + (r() - 0.5) * 3.2 * s] }); }
     const t = new THREE.Group(); t.position.set(x, 0, z); trees.push(t);
   }
   group.add(new THREE.Mesh(merged(trunkGeo), trunkMat));

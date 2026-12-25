@@ -35,7 +35,7 @@ export default {
 
     // ---- Yuki, asleep against the window -------------------------------------------------------
     const yuki = lib.characters.createYuki(ctx, { withBag: true });
-    yuki.group.position.set(-0.72, 0, 0);
+    yuki.group.position.set(-0.66, 0.1, 0);
     yuki.group.rotation.y = 0.12;               // leaning a touch toward the glass
     scene.add(yuki.group);
     yuki.pose('sleep', 0); yuki.setExpression('closed', 1); yuki.update(0);
@@ -86,7 +86,7 @@ export default {
       { f: 0,     pos: [hx + 0.98, hy - 0.04, hz + 1.62], look: [H.x - 0.12, H.y - 0.12, H.z], fov: 34 },
       { f: F - 1, pos: [hx + 0.80, hy - 0.02, hz + 1.30], look: [H.x - 0.08, H.y - 0.06, H.z], fov: 32, ease: ease.inOut },
     ];
-    const lookTarget = new THREE.Vector3(hx - 3, hy + 0.5, hz + 1.2);
+    const lookTarget = new THREE.Vector3(hx - 4, hy + 0.4, hz + 5);
 
     function update(local) {
       // -- performance

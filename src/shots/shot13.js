@@ -17,7 +17,7 @@ export default {
     if (coast.sea) coast.sea.visible = false;
     const sea = lib.vfx.createSea(ctx, { size: 4000, seed: 1302, sunDir: [-0.55, 0.22, -0.8], shoreX: -4, foamWidth: 24, waveScale: 3 }); sea.mesh.position.set(-1500, -30, -400); scene.add(sea.group || sea.mesh);
     const rails = lib.environments.createRails(ctx, { length: 800 }); rails.group.position.z = 100; scene.add(rails.group);
-    const train = lib.environments.createTrainExterior(ctx, { cars: 5 }); scene.add(train.group);
+    const train = lib.environments.createTrainExterior(ctx, { cars: 5, reverse: true }); scene.add(train.group);
     const clouds = lib.vfx.createClouds(ctx, { count: 16, center: [-400, 140, -1200], spread: [1800, 40, 400], seed: 1303, sunDir: [-0.55, 0.22, -0.8], size: 2.4 }); scene.add(clouds.group);
     const gulls = lib.vfx.createGulls(ctx, { count: 5, center: [-60, 20, -160], radius: 30, seed: 1304, size: 1.6 }); scene.add(gulls.group);
     const flare = lib.vfx.createLensFlare(ctx, { sun: [-1400, 560, -2000], color: 0xfff0c8, intensity: 0 }); scene.add(flare.group);

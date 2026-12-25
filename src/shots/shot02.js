@@ -19,6 +19,7 @@ export default {
     // ---- the rooftop and the apartment block it sits on
     const roof = lib.environments.createRooftop(ctx);
     scene.add(roof.group);
+    if (roof.acUnits) roof.acUnits.position.x = 2.6;               // out of the end framing: they hid Yuki
     const block = new THREE.Mesh(new THREE.BoxGeometry(16, 70, 10), lib.look.toonMaterial({ color: 0x1c1e30, emissive: 0x1a1030, emissiveIntensity: 0.4 }));
     block.position.set(0, -35.4, 0); scene.add(block);
     const hut = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 2.6), lib.look.toonMaterial({ color: 0x33364a })); hut.position.set(-6, 1.2, 2.2);

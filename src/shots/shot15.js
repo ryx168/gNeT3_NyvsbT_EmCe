@@ -20,7 +20,7 @@ export default {
     const gulls = lib.vfx.createGulls(ctx, { count: 4, center: [-70, 18, -60], radius: 26, seed: 1503, size: 1.4 }); scene.add(gulls.group);
     const clouds = lib.vfx.createClouds(ctx, { count: 10, center: [-400, 110, -900], spread: [1400, 30, 300], seed: 1504, sunDir: [-0.6, 0.18, -0.78], size: 2 }); scene.add(clouds.group);
     // long shadow: a dark soft ellipse stretched away from the sun
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x3a3450, transparent: true, opacity: 0.35, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.5, 3.2, 1); shadow.rotation.z = -0.5; shadow.userData.noOutline = true; scene.add(shadow);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x3a3450, transparent: true, opacity: 0.35, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.24, 2.4, 1); shadow.rotation.z = 0.656; shadow.userData.noOutline = true; scene.add(shadow);
 
     const yuki = lib.characters.createYuki(ctx, { withBag: true }); scene.add(yuki.group);
     const A = new THREE.Vector3(6, 0.0, 2), B = new THREE.Vector3(-21, 0.0, -6);
@@ -44,7 +44,7 @@ export default {
         yuki.holdPlane(local >= 90); yuki.holdLetter(false);
         if (local >= 88) { const t = ease.seg(local, 88, 104, ease.inOut); yuki.parts.armR.rotation.x = ease.lerp(0.05, -1.1, t); yuki.parts.arms.R.el.rotation.x = ease.lerp(-0.2, -0.9, t); }
         yuki.setExpression('calm', 1); look.set(-120, 10, -40); yuki.lookAt(local > 70 ? look : null); yuki.update(local);
-        shadow.position.set(yuki.group.position.x + 1.4, yuki.group.position.y + 0.02, yuki.group.position.z + 1.0);
+        shadow.position.set(yuki.group.position.x + 1.4, yuki.group.position.y + 0.04, yuki.group.position.z + 1.85);
         sea.update(local); gulls.update(local); clouds.update(local);
         rig.update(local); kit.update && kit.update(local);
       },
